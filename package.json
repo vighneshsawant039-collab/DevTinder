@@ -1,0 +1,18 @@
+{
+  "name": "namaste-node",
+  "version": "1.0.0",
+  "description": "backend learning",
+  "license": "ISC",
+  "author": "vighnesh sawant",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "dev" : "nodemon src/app.js",
+    "start" : "node src/app.js"
+    
+   
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
