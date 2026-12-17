@@ -35,9 +35,13 @@ app.get("/user", async (req,res ) => {
     try{
         console.log(usermail)
         const user =await  User.find({Email : usermail})
+        if(!user){
+            res.send("user is not registered")
+        }else{
         res.send(user);
+        }
     }catch (err){
-        res.status(404).send("not found")
+        res.status(404).send("something went wrong")
     }
 })
 
