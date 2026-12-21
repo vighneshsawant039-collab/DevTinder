@@ -2,7 +2,9 @@ const express = require ("express");
 const connectdb = require("./config/db.js")
 const app = express();
 const User = require("./model/user.js")
-
+const validateuser = require("./utils/validate.js")
+const bcrypt = require("bcrypt")
+app.use(express.json());
 
 connectdb()
 .then(() => {
@@ -16,12 +18,24 @@ console.log("server is listenin on port 3000")
     console.error("database is not connected")
 
 })
- app.use(express.json());
+
+
+ 
 
 app.post("/user/signup" ,async (req,res) => {
-const user = new User(req.body)
-    
+ 
 try {
+    validateuser(req);
+    const {firstname, lastname , Email , password} = req.body;
+    const passwordhash = await bcrypt.hash(password,10);
+    
+    const user = new User({ firstname , lastname, password : passwordhash, Email 
+    })
+
+
+    
+
+    
     if(user?.skill.length > 10){
         throw new Error("cannot add more than ten skills")
     }
@@ -33,12 +47,35 @@ try {
  await user.save();
  res.send("user details saved successfully");
 } catch (err){
-    res.status(400).json({
-            message: err.message
-})
+    res.status(400).send("ERROR :" + err.message)
+            
+
 }
 })
 
+
+app.post("/login", async (req,res) => {
+ try{
+    const { Email , password} = req.body;
+
+    const user = await User.findOne({Email : Email})
+    if(!user){
+        throw new Error("invalid credentials")
+    }
+    
+    const isvalidpassword = await bcrypt.compare(password , user.password)
+    if(!isvalidpassword){
+        throw new Error("invalid credentials")
+    }
+    else{
+        res.send("login successful!!!");
+    }
+    }catch(err){
+    res.status(400).send("ERROR : " + err.message)
+ }
+
+
+})
 app.get("/user", async (req,res ) => {
     const usermail = req.body.Email;
 
