@@ -3,6 +3,7 @@ const connectdb = require("./config/db.js")
 const app = express();
 const User = require("./model/user.js")
 const validateuser = require("./utils/validate.js")
+require("dotenv").config();
 const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
 const cookies = require("cookie-parser");

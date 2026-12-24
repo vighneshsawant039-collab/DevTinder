@@ -12,7 +12,7 @@ if(!token){
     throw new Error("token expired")
 }
 
-const decoded = await jwt.verify(token, "vighnesh@2008")
+const decoded = await jwt.verify(token, process.env.JWT_SECRET)
 if(!decoded){
     throw new Error("user not found")
 }
