@@ -4,8 +4,14 @@ const app = express();
 const User = require("./model/user.js")
 const validateuser = require("./utils/validate.js")
 const bcrypt = require("bcrypt")
-app.use(express.json());
+const jwt = require("jsonwebtoken")
+const cookies = require("cookie-parser");
+const  userauth  = require("./middleware/userauth.js")
+const getJWT = require("./model/user.js")
+const validatepass = require("./model/user.js")
 
+app.use(express.json());
+app.use(cookies())
 connectdb()
 .then(() => {
     console.log("database is connect successfully")
@@ -63,19 +69,38 @@ app.post("/login", async (req,res) => {
         throw new Error("invalid credentials")
     }
     
-    const isvalidpassword = await bcrypt.compare(password , user.password)
+    const isvalidpassword =await user.validatepass(password);
     if(!isvalidpassword){
         throw new Error("invalid credentials")
     }
     else{
+        const token =await user.getJWT();
+        res.cookie("token" , token, {expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)});
+    
         res.send("login successful!!!");
     }
     }catch(err){
     res.status(400).send("ERROR : " + err.message)
  }
+})
+
+app.get("/profile",userauth , async (req ,res ) => {
+try{
+    const user = req.user;
+    res.send( user)
+
+    
+        
+    }catch(err){
+        res.status(400).send("ERROR : " + err.message)
+    }
 
 
 })
+
+
+
+
 app.get("/user", async (req,res ) => {
     const usermail = req.body.Email;
 
